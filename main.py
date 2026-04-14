@@ -4,11 +4,15 @@ main.py — точка входа. Демонстрирует работу си�
 Запустить: python main.py
 """
 
+import os
+
 from database import init_db, SessionLocal
 from repositories.author_repository import AuthorRepository
 from repositories.book_repository import BookRepository
 from repositories.user_repository import UserRepository
 from repositories.borrow_repository import BorrowRepository
+
+DB_FILE = "library.db"
 
 
 def print_separator(title: str) -> None:
@@ -18,7 +22,12 @@ def print_separator(title: str) -> None:
 
 
 def main() -> None:
-    # Шаг 1: создаём таблицы
+    # Шаг 1: сбрасываем БД чтобы каждый запуск был чистым
+    if os.path.exists(DB_FILE):
+        os.remove(DB_FILE)
+        print(f"[INFO] Old database '{DB_FILE}' removed.")
+
+    # Шаг 2: создаём таблицы заново
     init_db()
 
     session = SessionLocal()
