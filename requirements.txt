@@ -1,1 +1,11 @@
-sqlalchemy==2.0.49
+# SQLAlchemy ORM project dependencies
+# Install with: pip install -r requirements.txt
+
+# Core ORM
+SQLAlchemy==2.0.49
+
+# SQLAlchemy dependency — coroutine-based green threads (needed for SQLAlchemy internals)
+greenlet==3.4.0
+
+# Type hints backport (required by SQLAlchemy 2.x)
+typing_extensions==4.15.0
