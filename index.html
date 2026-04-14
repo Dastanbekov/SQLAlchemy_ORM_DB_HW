@@ -3,30 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Library ORM — SQLAlchemy Dashboard</title>
+  <title>Blog ORM — SQLAlchemy Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    /* ───────────────────────────────────────────
-       DESIGN TOKENS
-    ─────────────────────────────────────────── */
     :root {
-      --bg:          #0d0f14;
-      --surface:     #13161e;
-      --surface2:    #1a1e2a;
-      --border:      rgba(255,255,255,0.07);
-      --accent:      #7c6af5;
-      --accent2:     #4ecdc4;
-      --accent3:     #f5a623;
-      --accent4:     #e25c6a;
-      --text:        #e8eaf0;
-      --text-muted:  #6b7280;
-      --glass:       rgba(255,255,255,0.04);
-      --glass-hover: rgba(255,255,255,0.08);
-      --radius:      14px;
-      --radius-sm:   8px;
+      --bg:         #0c0e16;
+      --surface:    #12151f;
+      --surface2:   #191d2b;
+      --border:     rgba(255,255,255,0.07);
+      --purple:     #7c6af5;
+      --teal:       #4ecdc4;
+      --amber:      #f5a623;
+      --rose:       #e25c6a;
+      --green:      #34d399;
+      --text:       #e6e8f0;
+      --muted:      #64748b;
+      --glass:      rgba(255,255,255,0.04);
+      --glass2:     rgba(255,255,255,0.08);
+      --r:          14px;
+      --r-sm:       8px;
     }
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -36,567 +33,499 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-
-    /* ── Background glow ── */
     body::before {
       content: '';
-      position: fixed; inset: 0; z-index: 0;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,106,245,.18) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(78,205,196,.12) 0%, transparent 60%);
-      pointer-events: none;
+        radial-gradient(ellipse 55% 45% at 15% 8%,  rgba(124,106,245,.18) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 40% at 85% 85%, rgba(78,205,196,.13)  0%, transparent 65%),
+        radial-gradient(ellipse 35% 30% at 60% 5%,  rgba(245,166,35,.07)  0%, transparent 60%);
     }
 
-    /* ───────────────────────────────────────────
-       LAYOUT
-    ─────────────────────────────────────────── */
-    .page { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
+    /* ── Layout ── */
+    .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
 
-    /* ── HEADER ── */
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 28px 0 48px;
-    }
-    .logo { display: flex; align-items: center; gap: 12px; }
+    /* ── Header ── */
+    header { display: flex; align-items: center; justify-content: space-between; padding: 28px 0 40px; }
+    .logo { display: flex; align-items: center; gap: 14px; }
     .logo-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--teal));
+      display: grid; place-items: center; font-size: 24px;
+      box-shadow: 0 0 28px rgba(124,106,245,.4);
     }
-    .logo-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
-    .logo-text span { font-size: 12px; color: var(--text-muted); }
+    .logo h1   { font-size: 18px; font-weight: 700; }
+    .logo span { font-size: 12px; color: var(--muted); }
+    .header-badges { display: flex; gap: 8px; }
     .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(124,106,245,.12); border: 1px solid rgba(124,106,245,.3);
-      font-size: 12px; color: var(--accent); font-weight: 500;
+      padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      border: 1px solid; display: flex; align-items: center; gap: 6px;
     }
-    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+    .badge-purple { background: rgba(124,106,245,.1); border-color: rgba(124,106,245,.3); color: var(--purple); }
+    .badge-teal   { background: rgba(78,205,196,.1);  border-color: rgba(78,205,196,.3);  color: var(--teal);   }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: blink 2s infinite; }
+    @keyframes blink { 50% { opacity: .3; } }
 
-    /* ── SECTION TITLE ── */
-    .section-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
-      color: var(--text-muted); text-transform: uppercase; margin-bottom: 16px;
-    }
+    /* ── Section ── */
+    .section-label { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
     .section-title {
-      font-size: 26px; font-weight: 700; margin-bottom: 32px;
-      background: linear-gradient(90deg, var(--text) 0%, rgba(232,234,240,.55) 100%);
+      font-size: 24px; font-weight: 700; margin-bottom: 28px;
+      background: linear-gradient(90deg, var(--text) 30%, rgba(232,234,240,.45));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
-    /* ── CARD ── */
+    /* ── Card ── */
     .card {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      backdrop-filter: blur(12px);
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r); backdrop-filter: blur(10px);
       transition: background .2s, transform .2s, box-shadow .2s;
     }
-    .card:hover {
-      background: var(--glass-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(0,0,0,.35);
-    }
+    .card:hover { background: var(--glass2); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.35); }
 
-    /* ── STATS ROW ── */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px; margin-bottom: 48px;
-    }
-    .stat-card { text-align: center; padding: 28px 16px; }
-    .stat-icon { font-size: 28px; margin-bottom: 12px; }
-    .stat-value { font-size: 32px; font-weight: 700; margin-bottom: 4px; }
-    .stat-label { font-size: 13px; color: var(--text-muted); }
+    /* ── Stats ── */
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 48px; }
+    .stat { padding: 24px 16px; text-align: center; }
+    .stat-icon  { font-size: 26px; margin-bottom: 10px; }
+    .stat-val   { font-size: 30px; font-weight: 700; margin-bottom: 4px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
 
-    /* ── ERD DIAGRAM ── */
-    .erd-section { margin-bottom: 48px; }
-    .erd-grid {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
-      gap: 0; align-items: center;
-    }
-    .erd-table {
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      overflow: hidden; font-family: 'JetBrains Mono', monospace;
-    }
-    .erd-table-header {
-      padding: 12px 16px;
-      font-size: 12px; font-weight: 600; letter-spacing: .5px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .erd-table-body { padding: 8px 0; }
-    .erd-field {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 5px 16px; font-size: 11px; gap: 16px;
-    }
-    .erd-field-name { color: var(--text); }
-    .erd-field-type { color: var(--text-muted); }
-    .pk { color: var(--accent3) !important; font-weight: 600; }
-    .fk { color: var(--accent4) !important; }
+    /* ── Relationships diagram ── */
+    .rel-diagram { display: grid; grid-template-columns: 1fr; gap: 0; margin-bottom: 48px; }
+    .rel-row { display: flex; align-items: center; gap: 0; margin-bottom: 0; }
 
-    .erd-arrow {
-      display: flex; flex-direction: column;
-      align-items: center; gap: 4px; padding: 0 8px;
-      color: var(--text-muted); font-size: 10px; text-align: center; min-width: 60px;
+    .rel-table {
+      border-radius: var(--r); border: 1px solid var(--border); overflow: hidden;
+      font-family: 'JetBrains Mono', monospace; min-width: 190px; flex-shrink: 0;
     }
-    .erd-arrow-line {
-      width: 100%; height: 1px; background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    .rel-table-head { padding: 10px 14px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .rel-table-body { padding: 6px 0; }
+    .rel-field {
+      display: flex; justify-content: space-between; padding: 4px 14px;
+      font-size: 11px; gap: 12px;
+    }
+    .t-pk  { color: var(--amber); font-weight: 600; }
+    .t-fk  { color: var(--rose); }
+    .t-dim { color: var(--muted); }
+
+    .t-user   .rel-table-head { background: rgba(124,106,245,.12); color: var(--purple); }
+    .t-prof   .rel-table-head { background: rgba(78,205,196,.12);  color: var(--teal);   }
+    .t-post   .rel-table-head { background: rgba(245,166,35,.12);  color: var(--amber);  }
+    .t-tag    .rel-table-head { background: rgba(52,211,153,.12);  color: var(--green);  }
+    .t-comm   .rel-table-head { background: rgba(226,92,106,.12);  color: var(--rose);   }
+    .t-junc   .rel-table-head { background: rgba(148,163,184,.1);  color: var(--muted);  }
+
+    .arrow-box {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 0 6px; min-width: 80px; max-width: 110px;
+    }
+    .arrow-line {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, var(--purple), var(--teal));
       position: relative;
     }
-    .erd-arrow-line::after {
-      content: '▶'; position: absolute; right: -6px; top: -8px; font-size: 10px; color: var(--accent2);
+    .arrow-line::after { content: '▶'; position: absolute; right: -7px; top: -8px; font-size: 10px; color: var(--teal); }
+    .arrow-label { font-size: 10px; font-weight: 600; color: var(--purple); font-family: 'JetBrains Mono', monospace; }
+
+    /* ERD full layout */
+    .erd-wrap {
+      display: grid;
+      grid-template-columns: auto auto auto auto auto;
+      align-items: start; gap: 12px; margin-bottom: 48px;
     }
-    .erd-arrow-label { font-size: 9px; color: var(--accent); font-weight: 500; }
+    .erd-col  { display: flex; flex-direction: column; gap: 16px; }
+    .erd-conn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 8px; min-width: 90px; }
+    .erd-line-h { width: 100%; height: 2px; background: linear-gradient(90deg, var(--purple), var(--teal)); border-radius: 2px; position: relative; }
+    .erd-line-h::after { content: '▶'; position: absolute; right: -8px; top: -9px; font-size: 12px; color: var(--teal); }
+    .erd-lbl { font-size: 10px; font-weight: 700; color: var(--purple); font-family: 'JetBrains Mono', monospace; text-align: center; }
+    .erd-sublbl { font-size: 9px; color: var(--muted); text-align: center; }
 
-    /* ── COLOR ACCENTS FOR TABLES ── */
-    .tbl-author .erd-table-header  { background: rgba(124,106,245,.15); color: var(--accent); }
-    .tbl-book   .erd-table-header  { background: rgba(78,205,196,.15);  color: var(--accent2); }
-    .tbl-user   .erd-table-header  { background: rgba(245,166,35,.15);  color: var(--accent3); }
-    .tbl-borrow .erd-table-header  { background: rgba(226,92,106,.15);  color: var(--accent4); }
-
-    /* ── DATA TABLE ── */
-    .data-section { margin-bottom: 48px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    /* ── Tabs + Table ── */
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .tab {
-      padding: 8px 20px; border-radius: 999px; font-size: 13px; font-weight: 500;
-      cursor: pointer; border: 1px solid var(--border);
-      background: transparent; color: var(--text-muted); transition: all .2s;
+      padding: 7px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      cursor: pointer; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); transition: all .2s;
     }
-    .tab.active, .tab:hover {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
-    .tab.active { box-shadow: 0 0 16px rgba(124,106,245,.4); }
+    .tab.active, .tab:hover { background: var(--purple); color: #fff; border-color: var(--purple); box-shadow: 0 0 14px rgba(124,106,245,.4); }
 
-    .data-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    thead tr { background: var(--surface2); }
-    thead th {
-      padding: 12px 16px; text-align: left; font-weight: 600; font-size: 11px;
-      letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted);
+    .table-wrap   { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--border); }
+    table         { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr      { background: var(--surface2); }
+    thead th      { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+    tbody tr      { border-top: 1px solid var(--border); transition: background .15s; }
+    tbody tr:hover{ background: var(--glass2); }
+    tbody td      { padding: 11px 16px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+    .pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+    .pill-green { background: rgba(52,211,153,.15); color: var(--green); }
+    .pill-rose  { background: rgba(226,92,106,.15); color: var(--rose); }
+    .pill-purple{ background: rgba(124,106,245,.15); color: var(--purple); }
+    .tag-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 4px; font-size: 10px; font-weight: 500; margin: 1px;
     }
-    tbody tr { border-top: 1px solid var(--border); transition: background .15s; }
-    tbody tr:hover { background: var(--glass-hover); }
-    tbody td { padding: 12px 16px; }
-    .badge-pill {
-      display: inline-flex; padding: 3px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 500;
-    }
-    .pill-green { background: rgba(34,197,94,.15); color: #4ade80; }
-    .pill-red   { background: rgba(239,68,68,.15);  color: #f87171; }
-    .pill-blue  { background: rgba(124,106,245,.15); color: var(--accent); }
-    .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
-
-    /* ── FLOW DIAGRAM ── */
-    .flow-section { margin-bottom: 48px; }
-    .flow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .flow-card { padding: 20px; position: relative; overflow: hidden; }
-    .flow-card::before {
-      content: attr(data-step);
-      position: absolute; right: 16px; top: 12px;
-      font-size: 48px; font-weight: 700; color: rgba(255,255,255,.03);
-      font-family: 'JetBrains Mono', monospace;
-    }
-    .flow-icon { font-size: 24px; margin-bottom: 12px; }
-    .flow-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-    .flow-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
-    .flow-code {
-      margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
-      background: rgba(0,0,0,.35); font-family: 'JetBrains Mono', monospace;
-      font-size: 11px; color: #a78bfa; line-height: 1.5;
-    }
-
-    /* ── RELATIONSHIPS ── */
-    .rel-section { margin-bottom: 48px; }
-    .rel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .rel-card { padding: 20px; display: flex; align-items: flex-start; gap: 16px; }
-    .rel-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
-    .rel-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-    .rel-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
-    .rel-type {
-      display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600;
-      font-family: 'JetBrains Mono', monospace;
-      padding: 2px 8px; border-radius: 4px;
-      background: rgba(124,106,245,.15); color: var(--accent);
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      text-align: center; padding: 32px 0 0;
-      font-size: 12px; color: var(--text-muted);
-      border-top: 1px solid var(--border);
-    }
-    footer a { color: var(--accent); text-decoration: none; }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 900px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .erd-grid { grid-template-columns: 1fr; }
-      .erd-arrow { transform: rotate(90deg); margin: 8px auto; }
-      .flow-grid { grid-template-columns: 1fr; }
-      .rel-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 600px) {
-      .stats-grid { grid-template-columns: 1fr 1fr; }
-    }
-
-    /* ── ANIMATIONS ── */
-    .fade-in { animation: fadeIn .5s ease forwards; opacity: 0; }
-    @keyframes fadeIn { to { opacity: 1; } }
-    .fade-in:nth-child(1) { animation-delay: .05s; }
-    .fade-in:nth-child(2) { animation-delay: .10s; }
-    .fade-in:nth-child(3) { animation-delay: .15s; }
-    .fade-in:nth-child(4) { animation-delay: .20s; }
-
     [data-table] { display: none; }
     [data-table].active { display: block; }
+
+    /* ── Bonus cards ── */
+    .bonus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 48px; }
+    .bonus-card { padding: 22px; }
+    .bonus-icon { font-size: 28px; margin-bottom: 12px; }
+    .bonus-title{ font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .bonus-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .code-block {
+      margin-top: 12px; padding: 10px 12px; border-radius: var(--r-sm);
+      background: rgba(0,0,0,.4); font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: #a78bfa; line-height: 1.6; white-space: pre;
+    }
+
+    /* ── Queries section ── */
+    .queries-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 48px; }
+    .query-card { padding: 18px; }
+    .query-part { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--purple); margin-bottom: 4px; }
+    .query-title{ font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .query-desc { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+
+    /* ── Footer ── */
+    footer { text-align: center; padding: 32px 0 0; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+
+    /* ── Responsive ── */
+    @media (max-width: 1000px) {
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .erd-wrap { grid-template-columns: 1fr; }
+      .bonus-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 650px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .bonus-grid, .queries-grid { grid-template-columns: 1fr; }
+      .header-badges { display: none; }
+    }
+
+    /* ── Animations ── */
+    .fade { animation: fadeUp .5s ease forwards; opacity: 0; transform: translateY(12px); }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    .fade:nth-child(1){ animation-delay:.05s } .fade:nth-child(2){ animation-delay:.10s }
+    .fade:nth-child(3){ animation-delay:.15s } .fade:nth-child(4){ animation-delay:.20s }
+    .fade:nth-child(5){ animation-delay:.25s }
   </style>
 </head>
 <body>
 <div class="page">
 
-  <!-- ── HEADER ─────────────────────────────────── -->
+  <!-- HEADER -->
   <header>
     <div class="logo">
-      <div class="logo-icon">📚</div>
-      <div class="logo-text">
-        <h1>Library ORM System</h1>
-        <span>SQLAlchemy 2.0 · SQLite · Python 3.12</span>
+      <div class="logo-icon">✍️</div>
+      <div>
+        <h1>Blog Platform ORM</h1>
+        <span>SQLAlchemy 2.0 · SQLite · Python 3.12 · Homework</span>
       </div>
     </div>
-    <div class="badge">Homework · ORM</div>
+    <div class="header-badges">
+      <div class="badge badge-purple"><span class="dot"></span>SQLAlchemy 2.0</div>
+      <div class="badge badge-teal"><span class="dot"></span>All Parts Done</div>
+    </div>
   </header>
 
-  <!-- ── STATS ──────────────────────────────────── -->
-  <div class="stats-grid">
-    <div class="card stat-card fade-in">
-      <div class="stat-icon">✍️</div>
-      <div class="stat-value" style="color:var(--accent)">2</div>
-      <div class="stat-label">Авторов в БД</div>
-    </div>
-    <div class="card stat-card fade-in">
-      <div class="stat-icon">📖</div>
-      <div class="stat-value" style="color:var(--accent2)">3</div>
-      <div class="stat-label">Книг добавлено</div>
-    </div>
-    <div class="card stat-card fade-in">
-      <div class="stat-icon">👤</div>
-      <div class="stat-value" style="color:var(--accent3)">2</div>
-      <div class="stat-label">Читателей</div>
-    </div>
-    <div class="card stat-card fade-in">
-      <div class="stat-icon">🔄</div>
-      <div class="stat-value" style="color:var(--accent4)">2</div>
-      <div class="stat-label">Записей аренды</div>
+  <!-- STATS -->
+  <div class="stats">
+    <div class="card stat fade"><div class="stat-icon">👤</div><div class="stat-val" style="color:var(--purple)">3</div><div class="stat-label">Users</div></div>
+    <div class="card stat fade"><div class="stat-icon">📋</div><div class="stat-val" style="color:var(--teal)">3</div><div class="stat-label">Profiles (1:1)</div></div>
+    <div class="card stat fade"><div class="stat-icon">📝</div><div class="stat-val" style="color:var(--amber)">4</div><div class="stat-label">Posts</div></div>
+    <div class="card stat fade"><div class="stat-icon">🏷️</div><div class="stat-val" style="color:var(--green)">4</div><div class="stat-label">Tags</div></div>
+    <div class="card stat fade"><div class="stat-icon">💬</div><div class="stat-val" style="color:var(--rose)">4</div><div class="stat-label">Comments</div></div>
+  </div>
+
+  <!-- ERD DIAGRAM -->
+  <div style="margin-bottom:48px">
+    <p class="section-label">Part 1 — Data Modeling</p>
+    <p class="section-title">Схема БД — все типы связей</p>
+    <div class="erd-wrap">
+
+      <!-- Col 1: User -->
+      <div class="erd-col">
+        <div class="rel-table t-user card" style="padding:0">
+          <div class="rel-table-head">👤 users</div>
+          <div class="rel-table-body">
+            <div class="rel-field"><span class="t-pk">🔑 id</span><span class="t-dim">INTEGER PK</span></div>
+            <div class="rel-field"><span>username</span><span class="t-dim">VARCHAR UNIQUE</span></div>
+            <div class="rel-field"><span>email</span><span class="t-dim">VARCHAR UNIQUE</span></div>
+            <div class="rel-field"><span>password_hash</span><span class="t-dim">VARCHAR</span></div>
+            <div class="rel-field"><span>created_at</span><span class="t-dim">DATETIME</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrows from User -->
+      <div class="erd-col" style="gap:8px; justify-content:space-around; padding-top:10px">
+        <div class="erd-conn"><div class="erd-line-h"></div><div class="erd-lbl">1:1</div><div class="erd-sublbl">uselist=False</div></div>
+        <div class="erd-conn"><div class="erd-line-h"></div><div class="erd-lbl">1:N</div><div class="erd-sublbl">posts</div></div>
+        <div class="erd-conn"><div class="erd-line-h"></div><div class="erd-lbl">1:N</div><div class="erd-sublbl">comments</div></div>
+      </div>
+
+      <!-- Col 2: Profile + Post + Comment -->
+      <div class="erd-col">
+        <div class="rel-table t-prof card" style="padding:0">
+          <div class="rel-table-head">📋 profiles</div>
+          <div class="rel-table-body">
+            <div class="rel-field"><span class="t-pk">🔑 id</span><span class="t-dim">INTEGER PK</span></div>
+            <div class="rel-field"><span class="t-fk">🔗 user_id</span><span class="t-dim">FK UNIQUE</span></div>
+            <div class="rel-field"><span>bio</span><span class="t-dim">TEXT</span></div>
+            <div class="rel-field"><span>location</span><span class="t-dim">VARCHAR</span></div>
+            <div class="rel-field"><span>website</span><span class="t-dim">VARCHAR</span></div>
+          </div>
+        </div>
+        <div class="rel-table t-post card" style="padding:0">
+          <div class="rel-table-head">📝 posts</div>
+          <div class="rel-table-body">
+            <div class="rel-field"><span class="t-pk">🔑 id</span><span class="t-dim">INTEGER PK</span></div>
+            <div class="rel-field"><span class="t-fk">🔗 user_id</span><span class="t-dim">FK → users</span></div>
+            <div class="rel-field"><span>title</span><span class="t-dim">VARCHAR(300)</span></div>
+            <div class="rel-field"><span>content</span><span class="t-dim">TEXT</span></div>
+            <div class="rel-field"><span>is_published</span><span class="t-dim">BOOLEAN</span></div>
+          </div>
+        </div>
+        <div class="rel-table t-comm card" style="padding:0">
+          <div class="rel-table-head">💬 comments</div>
+          <div class="rel-table-body">
+            <div class="rel-field"><span class="t-pk">🔑 id</span><span class="t-dim">INTEGER PK</span></div>
+            <div class="rel-field"><span class="t-fk">🔗 post_id</span><span class="t-dim">FK → posts</span></div>
+            <div class="rel-field"><span class="t-fk">🔗 user_id</span><span class="t-dim">FK → users</span></div>
+            <div class="rel-field"><span>content</span><span class="t-dim">TEXT</span></div>
+            <div class="rel-field"><span>created_at</span><span class="t-dim">DATETIME</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrow Post → post_tags -->
+      <div class="erd-col" style="justify-content:center; padding-top:80px">
+        <div class="erd-conn"><div class="erd-line-h"></div><div class="erd-lbl">N:N</div><div class="erd-sublbl">post_tags</div></div>
+      </div>
+
+      <!-- Col 3: Tags + junction -->
+      <div class="erd-col">
+        <div class="rel-table t-junc card" style="padding:0">
+          <div class="rel-table-head">🔗 post_tags (junction)</div>
+          <div class="rel-table-body">
+            <div class="rel-field"><span class="t-fk">🔗 post_id</span><span class="t-dim">FK · PK</span></div>
+            <div class="rel-field"><span class="t-fk">🔗 tag_id</span><span class="t-dim">FK · PK</span></div>
+          </div>
+        </div>
+        <div class="rel-table t-tag card" style="padding:0">
+          <div class="rel-table-head">🏷️ tags</div>
+          <div class="rel-table-body">
+            <div class="rel-field"><span class="t-pk">🔑 id</span><span class="t-dim">INTEGER PK</span></div>
+            <div class="rel-field"><span>name</span><span class="t-dim">VARCHAR UNIQUE</span></div>
+            <div class="rel-field"><span>slug</span><span class="t-dim">VARCHAR UNIQUE</span></div>
+            <div class="rel-field"><span>created_at</span><span class="t-dim">DATETIME</span></div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- ── ERD DIAGRAM ────────────────────────────── -->
-  <div class="erd-section">
-    <p class="section-label">База данных</p>
-    <p class="section-title">Схема таблиц (ERD)</p>
-    <div class="erd-grid">
-
-      <!-- Authors -->
-      <div class="erd-table tbl-author card" style="padding:0">
-        <div class="erd-table-header">✍️ &nbsp;authors</div>
-        <div class="erd-table-body">
-          <div class="erd-field"><span class="erd-field-name pk">🔑 id</span><span class="erd-field-type">INTEGER PK</span></div>
-          <div class="erd-field"><span class="erd-field-name">name</span><span class="erd-field-type">VARCHAR(150)</span></div>
-          <div class="erd-field"><span class="erd-field-name">bio</span><span class="erd-field-type">TEXT</span></div>
-          <div class="erd-field"><span class="erd-field-name">born_year</span><span class="erd-field-type">INTEGER</span></div>
-          <div class="erd-field"><span class="erd-field-name">created_at</span><span class="erd-field-type">DATETIME</span></div>
-        </div>
-      </div>
-
-      <div class="erd-arrow">
-        <div class="erd-arrow-line"></div>
-        <div class="erd-arrow-label">1 → N</div>
-      </div>
-
-      <!-- Books -->
-      <div class="erd-table tbl-book card" style="padding:0">
-        <div class="erd-table-header">📖 &nbsp;books</div>
-        <div class="erd-table-body">
-          <div class="erd-field"><span class="erd-field-name pk">🔑 id</span><span class="erd-field-type">INTEGER PK</span></div>
-          <div class="erd-field"><span class="erd-field-name">title</span><span class="erd-field-type">VARCHAR(200)</span></div>
-          <div class="erd-field"><span class="erd-field-name">year</span><span class="erd-field-type">INTEGER</span></div>
-          <div class="erd-field"><span class="erd-field-name">isbn</span><span class="erd-field-type">VARCHAR UNIQUE</span></div>
-          <div class="erd-field"><span class="erd-field-name">is_available</span><span class="erd-field-type">BOOLEAN</span></div>
-          <div class="erd-field"><span class="erd-field-name fk">🔗 author_id</span><span class="erd-field-type">FK → authors</span></div>
-        </div>
-      </div>
-
-      <div class="erd-arrow">
-        <div class="erd-arrow-line"></div>
-        <div class="erd-arrow-label">1 → N</div>
-      </div>
-
-      <!-- BorrowRecords -->
-      <div class="erd-table tbl-borrow card" style="padding:0">
-        <div class="erd-table-header">🔄 &nbsp;borrow_records</div>
-        <div class="erd-table-body">
-          <div class="erd-field"><span class="erd-field-name pk">🔑 id</span><span class="erd-field-type">INTEGER PK</span></div>
-          <div class="erd-field"><span class="erd-field-name fk">🔗 user_id</span><span class="erd-field-type">FK → users</span></div>
-          <div class="erd-field"><span class="erd-field-name fk">🔗 book_id</span><span class="erd-field-type">FK → books</span></div>
-          <div class="erd-field"><span class="erd-field-name">borrowed_at</span><span class="erd-field-type">DATETIME</span></div>
-          <div class="erd-field"><span class="erd-field-name">returned_at</span><span class="erd-field-type">DATETIME?</span></div>
-          <div class="erd-field"><span class="erd-field-name">is_returned</span><span class="erd-field-type">BOOLEAN</span></div>
-        </div>
-      </div>
-
-      <div class="erd-arrow">
-        <div class="erd-arrow-line"></div>
-        <div class="erd-arrow-label">N ← 1</div>
-      </div>
-
-      <!-- Users -->
-      <div class="erd-table tbl-user card" style="padding:0">
-        <div class="erd-table-header">👤 &nbsp;users</div>
-        <div class="erd-table-body">
-          <div class="erd-field"><span class="erd-field-name pk">🔑 id</span><span class="erd-field-type">INTEGER PK</span></div>
-          <div class="erd-field"><span class="erd-field-name">name</span><span class="erd-field-type">VARCHAR(150)</span></div>
-          <div class="erd-field"><span class="erd-field-name">email</span><span class="erd-field-type">VARCHAR UNIQUE</span></div>
-          <div class="erd-field"><span class="erd-field-name">phone</span><span class="erd-field-type">VARCHAR(20)</span></div>
-          <div class="erd-field"><span class="erd-field-name">created_at</span><span class="erd-field-type">DATETIME</span></div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ── DATA TABLES ─────────────────────────────── -->
-  <div class="data-section">
-    <p class="section-label">Данные</p>
-    <p class="section-title">Пример данных из БД</p>
-
+  <!-- DATA TABLES -->
+  <div style="margin-bottom:48px">
+    <p class="section-label">Part 4 — Data</p>
+    <p class="section-title">Данные в базе</p>
     <div class="tabs">
-      <button class="tab active" onclick="showTable('authors', this)">✍️ Авторы</button>
-      <button class="tab" onclick="showTable('books', this)">📖 Книги</button>
-      <button class="tab" onclick="showTable('users', this)">👤 Читатели</button>
-      <button class="tab" onclick="showTable('borrows', this)">🔄 Аренда</button>
+      <button class="tab active" onclick="show('users',this)">👤 Users</button>
+      <button class="tab" onclick="show('posts',this)">📝 Posts</button>
+      <button class="tab" onclick="show('tags',this)">🏷️ Tags</button>
+      <button class="tab" onclick="show('comments',this)">💬 Comments</button>
     </div>
 
-    <!-- Authors table -->
-    <div data-table="authors" class="data-table-wrap active">
+    <div data-table="users" class="table-wrap active">
       <table>
-        <thead><tr><th>ID</th><th>Имя</th><th>Биография</th><th>Год рождения</th><th>Создан</th></tr></thead>
+        <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Location (Profile)</th><th>Bio</th></tr></thead>
         <tbody>
-          <tr>
-            <td class="mono">1</td>
-            <td><strong>Лев Толстой</strong></td>
-            <td style="color:var(--text-muted)">Классик русской литературы XIX века</td>
-            <td class="mono">1828</td>
-            <td class="mono">2026-04-14 10:59</td>
-          </tr>
-          <tr>
-            <td class="mono">2</td>
-            <td><strong>Фёдор Достоевский</strong></td>
-            <td style="color:var(--text-muted)">Автор психологических романов</td>
-            <td class="mono">1821</td>
-            <td class="mono">2026-04-14 10:59</td>
-          </tr>
+          <tr><td class="mono">1</td><td><strong>alice_writes</strong></td><td class="mono">alice@blog.com</td><td>Almaty, Kazakhstan</td><td style="color:var(--muted)">Tech blogger &amp; Python enthusiast</td></tr>
+          <tr><td class="mono">2</td><td><strong>bob_codes</strong></td><td class="mono">bob@blog.com</td><td>Astana</td><td style="color:var(--muted)">Backend developer, loves databases</td></tr>
+          <tr><td class="mono">3</td><td><strong>carol_ux</strong></td><td class="mono">carol@blog.com</td><td>Berlin</td><td style="color:var(--muted)">UX designer &amp; occasional blogger</td></tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Books table -->
-    <div data-table="books" class="data-table-wrap">
+    <div data-table="posts" class="table-wrap">
       <table>
-        <thead><tr><th>ID</th><th>Название</th><th>Автор</th><th>Год</th><th>ISBN</th><th>Доступна</th></tr></thead>
+        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Tags</th><th>Published</th></tr></thead>
         <tbody>
           <tr>
             <td class="mono">1</td>
-            <td><strong>Война и мир</strong></td>
-            <td>Лев Толстой</td>
-            <td class="mono">1869</td>
-            <td class="mono">978-5-699-20755-0</td>
-            <td><span class="badge-pill pill-green">✓ Да</span></td>
+            <td><strong>Getting Started with SQLAlchemy ORM</strong></td>
+            <td>alice_writes</td>
+            <td>
+              <span class="tag-chip" style="background:rgba(124,106,245,.15);color:var(--purple)">Python</span>
+              <span class="tag-chip" style="background:rgba(78,205,196,.15);color:var(--teal)">Databases</span>
+              <span class="tag-chip" style="background:rgba(245,166,35,.15);color:var(--amber)">ORM</span>
+            </td>
+            <td><span class="pill pill-green">Published</span></td>
           </tr>
           <tr>
             <td class="mono">2</td>
-            <td><strong>Анна Каренина</strong></td>
-            <td>Лев Толстой</td>
-            <td class="mono">1877</td>
-            <td class="mono">—</td>
-            <td><span class="badge-pill pill-green">✓ Да</span></td>
+            <td><strong>Understanding Database Relationships</strong></td>
+            <td>alice_writes</td>
+            <td>
+              <span class="tag-chip" style="background:rgba(78,205,196,.15);color:var(--teal)">Databases</span>
+              <span class="tag-chip" style="background:rgba(245,166,35,.15);color:var(--amber)">ORM</span>
+            </td>
+            <td><span class="pill pill-green">Published</span></td>
           </tr>
           <tr>
             <td class="mono">3</td>
-            <td><strong>Преступление и наказание</strong></td>
-            <td>Ф. Достоевский</td>
-            <td class="mono">1866</td>
-            <td class="mono">978-5-04-103829-9</td>
-            <td><span class="badge-pill pill-red">✗ Нет</span></td>
+            <td><strong>Why I Switched from Raw SQL to ORM</strong></td>
+            <td>bob_codes</td>
+            <td>
+              <span class="tag-chip" style="background:rgba(124,106,245,.15);color:var(--purple)">Python</span>
+              <span class="tag-chip" style="background:rgba(78,205,196,.15);color:var(--teal)">Databases</span>
+            </td>
+            <td><span class="pill pill-green">Published</span></td>
+          </tr>
+          <tr>
+            <td class="mono">4</td>
+            <td><strong>Designing User-Friendly Data Forms</strong></td>
+            <td>carol_ux</td>
+            <td><span class="tag-chip" style="background:rgba(52,211,153,.15);color:var(--green)">UX Design</span></td>
+            <td><span class="pill pill-rose">Draft</span></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Users table -->
-    <div data-table="users" class="data-table-wrap">
+    <div data-table="tags" class="table-wrap">
       <table>
-        <thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Телефон</th><th>Зарегистрирован</th></tr></thead>
+        <thead><tr><th>ID</th><th>Name</th><th>Slug</th><th>Used in Posts</th></tr></thead>
         <tbody>
-          <tr>
-            <td class="mono">1</td>
-            <td><strong>Алиса Иванова</strong></td>
-            <td class="mono">alice@example.com</td>
-            <td class="mono">+7-999-111-22-33</td>
-            <td class="mono">2026-04-14</td>
-          </tr>
-          <tr>
-            <td class="mono">2</td>
-            <td><strong>Боб Петров</strong></td>
-            <td class="mono">bob@example.com</td>
-            <td class="mono">—</td>
-            <td class="mono">2026-04-14</td>
-          </tr>
+          <tr><td class="mono">1</td><td><span class="tag-chip" style="background:rgba(124,106,245,.15);color:var(--purple)">Python</span></td><td class="mono">python</td><td class="mono">3</td></tr>
+          <tr><td class="mono">2</td><td><span class="tag-chip" style="background:rgba(78,205,196,.15);color:var(--teal)">Databases</span></td><td class="mono">databases</td><td class="mono">3</td></tr>
+          <tr><td class="mono">3</td><td><span class="tag-chip" style="background:rgba(52,211,153,.15);color:var(--green)">UX Design</span></td><td class="mono">ux-design</td><td class="mono">1</td></tr>
+          <tr><td class="mono">4</td><td><span class="tag-chip" style="background:rgba(245,166,35,.15);color:var(--amber)">ORM</span></td><td class="mono">orm</td><td class="mono">2</td></tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Borrows table -->
-    <div data-table="borrows" class="data-table-wrap">
+    <div data-table="comments" class="table-wrap">
       <table>
-        <thead><tr><th>ID</th><th>Читатель</th><th>Книга</th><th>Взята</th><th>Возвращена</th><th>Статус</th></tr></thead>
+        <thead><tr><th>ID</th><th>Author</th><th>Post</th><th>Content</th></tr></thead>
         <tbody>
-          <tr>
-            <td class="mono">1</td>
-            <td>Алиса Иванова</td>
-            <td>Война и мир</td>
-            <td class="mono">2026-04-14 10:59</td>
-            <td class="mono">2026-04-14 10:59</td>
-            <td><span class="badge-pill pill-green">Возвращена</span></td>
-          </tr>
-          <tr>
-            <td class="mono">2</td>
-            <td>Боб Петров</td>
-            <td>Преступление и наказание</td>
-            <td class="mono">2026-04-14 10:59</td>
-            <td class="mono">—</td>
-            <td><span class="badge-pill pill-red">Активна</span></td>
-          </tr>
+          <tr><td class="mono">1</td><td>bob_codes</td><td>Post #1</td><td>Great intro! Very clear explanation.</td></tr>
+          <tr><td class="mono">2</td><td>carol_ux</td><td>Post #1</td><td>SQLAlchemy 2.0 syntax is much cleaner.</td></tr>
+          <tr><td class="mono">3</td><td>bob_codes</td><td>Post #2</td><td>I finally understood M:N, thanks!</td></tr>
+          <tr><td class="mono">4</td><td>alice_writes</td><td>Post #3</td><td>Totally agree. ORM saves so much time.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- ── RELATIONSHIPS ───────────────────────────── -->
-  <div class="rel-section">
-    <p class="section-label">SQLAlchemy ORM</p>
-    <p class="section-title">Связи между моделями</p>
-    <div class="rel-grid">
-      <div class="card rel-card">
-        <div class="rel-icon">✍️→📖</div>
-        <div>
-          <div class="rel-title">Author → Book</div>
-          <div class="rel-desc">Один автор может написать много книг. При удалении автора все его книги удаляются каскадно.</div>
-          <span class="rel-type">One-to-Many · cascade delete</span>
-        </div>
+  <!-- QUERIES -->
+  <div style="margin-bottom:48px">
+    <p class="section-label">Part 3 — Queries</p>
+    <p class="section-title">Реализованные запросы</p>
+    <div class="queries-grid">
+      <div class="card query-card">
+        <div class="query-part">Part 3 · Required</div>
+        <div class="query-title">Поиск по ID</div>
+        <div class="query-desc">Каждый репозиторий реализует <code>get_by_id()</code> через <code>session.get(Model, id)</code> — прямой lookup по первичному ключу.</div>
+        <div class="code-block">post_repo.get_by_id(1)
+user_repo.get_by_id(2)</div>
       </div>
-      <div class="card rel-card">
-        <div class="rel-icon">👤→🔄</div>
-        <div>
-          <div class="rel-title">User → BorrowRecord</div>
-          <div class="rel-desc">Один читатель может взять несколько книг. Хранится полная история аренды с датами.</div>
-          <span class="rel-type">One-to-Many · history</span>
-        </div>
+      <div class="card query-card">
+        <div class="query-part">Part 3 · Required</div>
+        <div class="query-title">Поиск по полю (username / email)</div>
+        <div class="query-desc">Поиск пользователя по <code>username</code> или <code>email</code>. Используется <code>filter()</code> с точным совпадением.</div>
+        <div class="code-block">user_repo.get_by_username("alice_writes")
+user_repo.get_by_email("bob@blog.com")</div>
       </div>
-      <div class="card rel-card">
-        <div class="rel-icon">📖→🔄</div>
-        <div>
-          <div class="rel-title">Book → BorrowRecord</div>
-          <div class="rel-desc">Книга может быть выдана несколько раз (последовательно). Текущий статус — поле <code>is_available</code>.</div>
-          <span class="rel-type">One-to-Many · sequential</span>
-        </div>
+      <div class="card query-card">
+        <div class="query-part">Part 3 · Relationship</div>
+        <div class="query-title">Все посты пользователя (через связь)</div>
+        <div class="query-desc">Фильтрация постов по <code>user_id</code> с сортировкой по дате. Использует ORM-relationship <code>author</code>.</div>
+        <div class="code-block">post_repo.get_by_author(user_id=1)
+# → все посты alice_writes</div>
       </div>
-      <div class="card rel-card">
-        <div class="rel-icon">🔄</div>
-        <div>
-          <div class="rel-title">BorrowRecord (связующая)</div>
-          <div class="rel-desc">Явная таблица вместо Many-to-Many — позволяет хранить доп. данные: дату, статус возврата.</div>
-          <span class="rel-type">Association Table pattern</span>
-        </div>
+      <div class="card query-card">
+        <div class="query-part">Part 3 · Relationship filter</div>
+        <div class="query-title">Посты по тегу (фильтр через M:N)</div>
+        <div class="query-desc">JOIN через junction-таблицу <code>post_tags</code>. Возвращает опубликованные посты с заданным тегом.</div>
+        <div class="code-block">post_repo.get_published_by_tag("Databases")
+# → 3 поста через JOIN post_tags → tags</div>
       </div>
-    </div>
-  </div>
-
-  <!-- ── HOW IT WORKS ────────────────────────────── -->
-  <div class="flow-section">
-    <p class="section-label">Архитектура</p>
-    <p class="section-title">Как всё работает</p>
-    <div class="flow-grid">
-      <div class="card flow-card" data-step="01">
-        <div class="flow-icon">🗄️</div>
-        <div class="flow-title">1. Инициализация БД</div>
-        <div class="flow-desc">Engine подключается к SQLite файлу. <code>Base.metadata.create_all()</code> создаёт все таблицы автоматически из ORM-моделей.</div>
-        <div class="flow-code">engine = create_engine("sqlite:///library.db")<br>Base.metadata.create_all(engine)</div>
+      <div class="card query-card">
+        <div class="query-part">Bonus · Complex JOIN</div>
+        <div class="query-title">JOIN с агрегацией (GROUP BY)</div>
+        <div class="query-desc">Сложный запрос: Post JOIN User LEFT JOIN post_tags LEFT JOIN Comment с подсчётом тегов и комментариев через <code>func.count()</code>.</div>
+        <div class="code-block">post_repo.get_all_with_stats()
+# → (post, author, tag_count, comment_count)</div>
       </div>
-      <div class="card flow-card" data-step="02">
-        <div class="flow-icon">🔧</div>
-        <div class="flow-title">2. Сессия и репозиторий</div>
-        <div class="flow-desc">Каждая операция с данными идёт через <code>Session</code>. Репозитории инкапсулируют SQL-логику и возвращают ORM-объекты.</div>
-        <div class="flow-code">session = SessionLocal()<br>repo = BookRepository(session)<br>book = repo.create(...)</div>
-      </div>
-      <div class="card flow-card" data-step="03">
-        <div class="flow-icon">🔗</div>
-        <div class="flow-title">3. Relationships</div>
-        <div class="flow-desc">ORM автоматически подгружает связанные объекты через <code>relationship()</code>. Нет ручных JOIN-запросов.</div>
-        <div class="flow-code">author.books  # список книг<br>book.author   # объект автора<br>user.borrow_records</div>
-      </div>
-      <div class="card flow-card" data-step="04">
-        <div class="flow-icon">📤</div>
-        <div class="flow-title">4. Выдача книги</div>
-        <div class="flow-desc">При вызове <code>borrow_book()</code> — проверяется доступность, создаётся запись в <code>borrow_records</code>, книга помечается недоступной.</div>
-        <div class="flow-code">book.is_available = False<br>record = BorrowRecord(...)<br>session.add(record)</div>
-      </div>
-      <div class="card flow-card" data-step="05">
-        <div class="flow-icon">📥</div>
-        <div class="flow-title">5. Возврат книги</div>
-        <div class="flow-desc">Запись обновляется: <code>is_returned=True</code>, фиксируется <code>returned_at</code>. Книга снова становится доступной.</div>
-        <div class="flow-code">record.is_returned = True<br>record.returned_at = now()<br>book.is_available = True</div>
-      </div>
-      <div class="card flow-card" data-step="06">
-        <div class="flow-icon">💾</div>
-        <div class="flow-title">6. Commit / Rollback</div>
-        <div class="flow-desc">Все операции в рамках одной транзакции. При успехе — <code>commit()</code>, при ошибке — <code>rollback()</code> автоматически.</div>
-        <div class="flow-code">session.commit()   # OK<br># exception →<br>session.rollback() # safe</div>
+      <div class="card query-card">
+        <div class="query-part">Bonus · get_or_create</div>
+        <div class="query-title">Идемпотентное создание</div>
+        <div class="query-desc">Если запись уже существует — возвращает её. Если нет — создаёт. Реализовано для <code>User</code> и <code>Tag</code>.</div>
+        <div class="code-block">tag, created = tag_repo.get_or_create("Python")
+# created=False — уже существует</div>
       </div>
     </div>
   </div>
 
-  <!-- ── FOOTER ──────────────────────────────────── -->
+  <!-- BONUS FEATURES -->
+  <div style="margin-bottom:48px">
+    <p class="section-label">Bonus</p>
+    <p class="section-title">Дополнительные реализации</p>
+    <div class="bonus-grid">
+      <div class="card bonus-card">
+        <div class="bonus-icon">🔒</div>
+        <div class="bonus-title">Unique Constraints</div>
+        <div class="bonus-desc"><code>username</code> и <code>email</code> в таблице <code>users</code>. <code>name</code> и <code>slug</code> в таблице <code>tags</code>. Гарантируется на уровне БД.</div>
+        <div class="code-block">email = mapped_column(
+  String(200),
+  unique=True,
+  nullable=False
+)</div>
+      </div>
+      <div class="card bonus-card">
+        <div class="bonus-icon">✅</div>
+        <div class="bonus-title">Data Validation (@validates)</div>
+        <div class="bonus-desc">Валидация email (формат) и username (минимум 3 символа, без пробелов) через декоратор <code>@validates</code> SQLAlchemy.</div>
+        <div class="code-block">@validates("email")
+def validate_email(self, _, v):
+  if "@" not in v:
+    raise ValueError(...)</div>
+      </div>
+      <div class="card bonus-card">
+        <div class="bonus-icon">📋</div>
+        <div class="bonus-title">SQL Logging</div>
+        <div class="bonus-desc">Параметр <code>echo=True</code> в SQLAlchemy Engine включает вывод всех SQL-запросов в консоль — удобно для отладки и изучения ORM.</div>
+        <div class="code-block">engine = create_engine(
+  DATABASE_URL,
+  echo=True   # SQL logging
+)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
   <footer>
-    <p>Homework · SQLAlchemy ORM (SQLite) · Python 3.12 · 2026</p>
-    <p style="margin-top:6px">Модели: <code>Author · Book · User · BorrowRecord</code></p>
+    <p>Blog Platform · SQLAlchemy ORM (SQLite) · Python 3.12 · Homework 2026</p>
+    <p style="margin-top:6px">Models: <code>User · Profile · Post · Tag · Comment · post_tags</code></p>
   </footer>
 
 </div>
-
 <script>
-  function showTable(name, btn) {
+  function show(name, btn) {
     document.querySelectorAll('[data-table]').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
     document.querySelector(`[data-table="${name}"]`).classList.add('active');
     btn.classList.add('active');
   }
 
-  // Animate stats on load
-  const statValues = document.querySelectorAll('.stat-value');
-  statValues.forEach(el => {
+  // Animate stats counter
+  document.querySelectorAll('.stat-val').forEach(el => {
     const target = parseInt(el.textContent);
-    let current = 0;
-    const step = () => {
-      current++;
-      el.textContent = current;
-      if (current < target) requestAnimationFrame(step);
-    };
+    let n = 0;
+    const go = () => { n++; el.textContent = n; if (n < target) requestAnimationFrame(go); };
     el.textContent = '0';
-    setTimeout(() => requestAnimationFrame(step), 300);
+    setTimeout(() => requestAnimationFrame(go), 400);
   });
 </script>
 </body>

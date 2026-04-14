@@ -1,176 +1,129 @@
-# 📚 Library ORM System
+# Blog Platform — SQLAlchemy ORM Homework
 
-Учебный проект по домашней работе **SQLAlchemy ORM (SQLite)**.  
-Реализована система управления библиотекой — авторы, книги, читатели, аренда.
-
----
-
-## 🎯 Что это
-
-Система позволяет:
-- Добавлять и управлять **авторами** и **книгами**
-- Регистрировать **читателей**
-- **Выдавать** книги читателям и фиксировать **возврат**
-- Хранить полную **историю аренды**
+Система управления блогом реализована с использованием **SQLAlchemy ORM** и **SQLite**.  
+Домен: платформа для публикации статей (посты, теги, комментарии, профили пользователей).
 
 ---
 
-## 🗂 Структура проекта
+## Модели
+
+| Модель | Таблица | Назначение |
+|---|---|---|
+| `User` | `users` | Пользователь (username, email — UNIQUE) |
+| `Profile` | `profiles` | Профиль пользователя (bio, location, website) |
+| `Post` | `posts` | Статья (title, content, is_published) |
+| `Tag` | `tags` | Тег (name, slug — UNIQUE) |
+| `Comment` | `comments` | Комментарий к посту |
+| `post_tags` | `post_tags` | Junction-таблица для связи Post ↔ Tag |
+
+---
+
+## Связи между таблицами
+
+| Тип | Сущности | Описание |
+|---|---|---|
+| **One-to-One (1:1)** | `User` → `Profile` | У каждого пользователя ровно один профиль. `user_id` — UNIQUE FK |
+| **One-to-Many (1:N)** | `User` → `Post` | Один пользователь пишет много постов |
+| **One-to-Many (1:N)** | `User` → `Comment` | Один пользователь пишет много комментариев |
+| **One-to-Many (1:N)** | `Post` → `Comment` | Один пост содержит много комментариев |
+| **Many-to-Many (N:N)** | `Post` ↔ `Tag` | Пост имеет много тегов, тег — у многих постов. Через junction-таблицу `post_tags` |
+
+---
+
+## Реализованные части задания
+
+### Part 1 — Data Modeling
+- `User ↔ Profile` — **One-to-One** через `uselist=False` и UNIQUE FK
+- `User → Post, Comment` — **One-to-Many**
+- `Post ↔ Tag` — **Many-to-Many** через явную junction-таблицу `post_tags`
+
+### Part 2 — CRUD (для User)
+- `create` — создание пользователя с профилем (1:1 автоматически)
+- `get_by_id` — поиск по ID
+- `update` — обновление полей User и Profile
+- `delete` — удаление с каскадом (Profile, Post, Comment)
+
+### Part 3 — Queries
+- Поиск по ID: `get_by_id(post_id)`
+- Поиск по полю: `get_by_username()`, `get_by_email()`
+- Связанные данные: `get_by_author(user_id)` — все посты пользователя
+- Фильтр через связь: `get_published_by_tag(tag_name)` — посты по тегу (JOIN через M:N)
+- **Bonus JOIN**: `get_all_with_stats()` — JOIN Post + User + count(tags) + count(comments)
+
+### Part 4 — Data
+- 3+ пользователя с реалистичными данными
+- 4 поста с разными тегами и статусами публикации
+- 4 тега: Python, Databases, UX Design, ORM
+- 4 комментария от разных пользователей к разным постам
+
+### Part 5 — Demonstration
+Запустить `main.py` — он создаёт БД, добавляет данные и выполняет все операции.
+
+### Bonus
+- ✅ `get_or_create` — в `UserRepository` и `TagRepository`
+- ✅ Уникальные ограничения: `email`, `username` в `users`; `name`, `slug` в `tags`
+- ✅ Валидация данных через `@validates` (email, username)
+- ✅ Логирование SQL-запросов (`echo=True` в engine)
+- ✅ Сложный запрос с `JOIN` + `GROUP BY` + `func.count()`
+
+---
+
+## Структура проекта
 
 ```
 sqlalchemy/
-├── database.py                    # Подключение к БД, сессия, Base
-├── main.py                        # Запуск демонстрации всех операций
-├── index.html                     # UI/UX — визуальный дашборд системы
-├── requirements.txt               # Зависимости проекта
+├── database.py                    # Engine, Session, Base, init_db()
+├── main.py                        # Демо всех частей (Part 5)
+├── index.html                     # UI/UX — визуальный дашборд
+├── requirements.txt
 ├── .gitignore
 │
-├── models/                        # ORM-модели (таблицы)
-│   ├── author.py                  # Автор
-│   ├── book.py                    # Книга
-│   ├── user.py                    # Читатель
-│   └── borrow_record.py           # Запись об аренде
+├── models/
+│   ├── associations.py            # Junction-таблица post_tags (M:N)
+│   ├── user.py                    # User + @validates + UNIQUE
+│   ├── profile.py                 # Profile (1:1 → User)
+│   ├── post.py                    # Post (N:1 User, N:N Tag, 1:N Comment)
+│   ├── tag.py                     # Tag (N:N с Post)
+│   └── comment.py                 # Comment (N:1 Post, N:1 User)
 │
-└── repositories/                  # CRUD-операции
-    ├── author_repository.py
-    ├── book_repository.py
-    ├── user_repository.py
-    └── borrow_repository.py
+└── repositories/
+    ├── user_repository.py         # CRUD + get_or_create
+    ├── post_repository.py         # CRUD + queries + JOIN
+    ├── tag_repository.py          # CRUD + get_or_create
+    └── comment_repository.py      # CRUD
 ```
 
 ---
 
-## 🗄 Схема базы данных
-
-```
-authors          books              borrow_records       users
-─────────        ──────────────     ──────────────────   ──────────
-id (PK)    1──N  id (PK)      1──N  id (PK)         N──1 id (PK)
-name             title              user_id (FK)         name
-bio              year               book_id (FK)         email
-born_year        isbn (UNIQUE)      borrowed_at          phone
-created_at       is_available       returned_at          created_at
-                 author_id (FK)     is_returned
-```
-
-**Связи:**
-| Связь | Тип | Описание |
-|---|---|---|
-| `Author → Book` | One-to-Many | Один автор пишет много книг |
-| `User → BorrowRecord` | One-to-Many | Один читатель берёт много книг |
-| `Book → BorrowRecord` | One-to-Many | Книга выдаётся много раз (последовательно) |
-
----
-
-## ⚙️ Установка и запуск
+## Как запустить
 
 ### 1. Активировать виртуальное окружение
-
 ```bash
 # Windows
 env\Scripts\activate
 ```
 
 ### 2. Установить зависимости
-
 ```bash
 pip install -r requirements.txt
 ```
 
 ### 3. Запустить демонстрацию
-
 ```bash
 python main.py
 ```
 
-> Каждый запуск создаёт БД с нуля (`library.db` удаляется и пересоздаётся).
+> Каждый запуск удаляет `blog.db` и создаёт заново — чистая демонстрация.
 
 ### 4. Открыть UI-дашборд
-
-Открыть файл `index.html` в браузере — визуализация схемы, данных и архитектуры.
+Открыть `index.html` в браузере.
 
 ---
 
-## 🧩 Что реализовано
+## Технологии
 
-### Модели (`models/`)
-
-| Файл | Модель | Поля |
-|---|---|---|
-| `author.py` | `Author` | id, name, bio, born_year, created_at |
-| `book.py` | `Book` | id, title, year, isbn, is_available, author_id |
-| `user.py` | `User` | id, name, email, phone, created_at |
-| `borrow_record.py` | `BorrowRecord` | id, user_id, book_id, borrowed_at, returned_at, is_returned |
-
-### Репозитории (`repositories/`)
-
-Каждый репозиторий содержит полный набор CRUD-операций:
-
-| Метод | Описание |
+| | Версия |
 |---|---|
-| `create(...)` | Создать запись |
-| `get_by_id(id)` | Получить по ID |
-| `get_all()` | Получить все записи |
-| `update(id, **kwargs)` | Обновить поля |
-| `delete(id)` | Удалить по ID |
-
-**Дополнительные методы:**
-- `BookRepository.get_available()` — книги доступные для выдачи
-- `BookRepository.get_by_author(author_id)` — книги конкретного автора
-- `UserRepository.get_by_email(email)` — поиск читателя по email
-- `BorrowRepository.borrow_book(user_id, book_id)` — выдать книгу
-- `BorrowRepository.return_book(record_id)` — вернуть книгу
-- `BorrowRepository.get_active_borrows()` — все активные аренды
-- `BorrowRepository.get_user_history(user_id)` — история читателя
-
----
-
-## 🛠 Технологии
-
-| Технология | Версия | Роль |
-|---|---|---|
-| Python | 3.12 | Язык |
-| SQLAlchemy | 2.0.49 | ORM |
-| SQLite | встроен | База данных |
-| greenlet | 3.4.0 | Зависимость SQLAlchemy |
-
----
-
-## 📋 Пример вывода
-
-```
-[OK] Database tables created successfully!
-
-==================================================
-  Создаём авторов
-==================================================
-Автор создан: <Author id=1 name='Лев Толстой'>
-Автор создан: <Author id=2 name='Фёдор Достоевский'>
-
-==================================================
-  Выдаём книги
-==================================================
-Запись об аренде: <BorrowRecord id=1 user_id=1 book_id=1 returned=False>
-Попытка взять занятую книгу: None
-
-==================================================
-  Возвращаем книгу
-==================================================
-Возврат: <BorrowRecord id=1 user_id=1 book_id=1 returned=True>
-
-[OK] Vse operacii vypolneny uspeshno!
-```
-
----
-
-## 📁 Git история
-
-```
-99e1ba0  fixed unique error by deleting db before each run omg it took me a while
-c357aac  updated requirements added all the packages with versions
-718a4fc  main.py to test everything i hope it runs without errors
-05c6c4c  added repositories for crud operations hopefully works
-8d410cc  added models folder with author book user and borrow stuff
-386856b  created database.py for connecting to sqlite idk if engine is correct
-a5e2a15  added gitignore and requirements ok i think this is right
-```
+| Python | 3.12 |
+| SQLAlchemy | 2.0.49 |
+| SQLite | встроен в Python |
